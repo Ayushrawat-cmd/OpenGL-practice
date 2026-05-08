@@ -17,6 +17,7 @@ add_executable(
     src/main.cpp
     src/material.cpp
     src/stb_image.cpp
+    src/linear_algebras.cpp
 )
 
 target_link_libraries(

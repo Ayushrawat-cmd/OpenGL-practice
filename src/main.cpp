@@ -1,6 +1,7 @@
 #include"config.h"
 #include "triangleMesh.h"
 #include "material.h"
+#include"linear_algebras.h"
 unsigned int make_module(const std:: string &filepath, unsigned int module_type);
 unsigned int make_shader(const std:: string &vertex_filepath, const std:: string & fragment_filepath);
 int main() {
@@ -58,12 +59,26 @@ int main() {
     glUniform1i(glGetUniformLocation(shader, "material"), 0);
     glUniform1i(glGetUniformLocation(shader, "mask"), 1);
 
+    vec3 quad_position = {0.1f, -0.2f, 0.0f}; // little right and little down
+    // mat4 model = create_matrix_transform(quad_position);
+    // unsigned int model_loc = glGetUniformLocation(shader, "model"); // get the location of the uniform
+    // glUniformMatrix4fv(model_loc, 1, GL_FALSE, model.entries); // send the matrix
+
+    
+    unsigned int rotation_loc = glGetUniformLocation(shader, "model"); // get the location
+    
+
+
     //enable alpha blending... basically for adding transparency
     glEnable(GL_BLEND); 
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // set the blending function 10 percent of the source and 90 percent of the destination
 
     while(!glfwWindowShouldClose(window)) {
         glfwPollEvents();
+
+        mat4 rotation = create_x_rotation(10*glfwGetTime());
+        glUniformMatrix4fv(rotation_loc, 1, GL_FALSE, rotation.entries); // updating in every frame
+
         glClear(GL_COLOR_BUFFER_BIT);
         glUseProgram(shader);
         material->use(0);
