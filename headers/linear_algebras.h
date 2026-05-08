@@ -15,3 +15,6 @@ mat4 create_z_rotation(float angle);
 
 mat4 create_x_rotation(float angle);
 
+mat4 create_model_transform(vec3 translation, float angle);
+
+

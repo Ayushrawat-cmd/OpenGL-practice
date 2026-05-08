@@ -77,3 +77,31 @@ mat4 create_x_rotation(float angle){
 
     return matrix;
 }
+
+mat4 create_model_transform(vec3 translation, float angle){
+    angle  = angle * PI / 180.0f; // convert to radians
+    mat4 matrix;
+    angle = angle * PI / 180.0f; // convert to radians      
+    matrix.entries[0]= cosf(angle);
+    matrix.entries[1] = sinf(angle);
+    matrix.entries[2] = 0.0f;
+    matrix.entries[3] = 0.0f;
+
+    matrix.entries[4] = -sinf(angle);
+    matrix.entries[5] = cosf(angle);
+    matrix.entries[6] = 0.0f;
+    matrix.entries[7] = 0.0f;
+
+    matrix.entries[8] = 0.0f;
+    matrix.entries[9] = 0.0f;
+    matrix.entries[10] = 1.0f;
+    matrix.entries[11] = 0.0f;
+
+    matrix.entries[12] = translation.entries[0];
+    matrix.entries[13] = translation.entries[1];
+    matrix.entries[14] = translation.entries[2];
+    matrix.entries[15] = 1.0f;
+
+    return matrix;
+
+}
