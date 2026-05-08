@@ -60,12 +60,12 @@ int main() {
     glUniform1i(glGetUniformLocation(shader, "mask"), 1);
 
     vec3 quad_position = {0.1f, -0.2f, 0.0f}; // little right and little down
-    // mat4 model = create_matrix_transform(quad_position);
-    // unsigned int model_loc = glGetUniformLocation(shader, "model"); // get the location of the uniform
-    // glUniformMatrix4fv(model_loc, 1, GL_FALSE, model.entries); // send the matrix
+    unsigned int model_loc = glGetUniformLocation(shader, "model"); // get the location of the uniform
+    mat4 model = create_matrix_transform(quad_position);
+    glUniformMatrix4fv(model_loc, 1, GL_FALSE, model.entries); // send the matrix
 
     
-    unsigned int rotation_loc = glGetUniformLocation(shader, "model"); // get the location
+    unsigned int rotation_loc = glGetUniformLocation(shader, "rotation"); // get the location
     
 
 
@@ -75,8 +75,9 @@ int main() {
 
     while(!glfwWindowShouldClose(window)) {
         glfwPollEvents();
+        
 
-        mat4 rotation = create_x_rotation(10*glfwGetTime());
+        mat4 rotation = create_z_rotation(10*glfwGetTime());
         glUniformMatrix4fv(rotation_loc, 1, GL_FALSE, rotation.entries); // updating in every frame
 
         glClear(GL_COLOR_BUFFER_BIT);
