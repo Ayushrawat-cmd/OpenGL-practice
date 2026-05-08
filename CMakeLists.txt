@@ -15,6 +15,8 @@ add_executable(
     src/triangleMesh.cpp
     src/glad.c
     src/main.cpp
+    src/material.cpp
+    src/stb_image.cpp
 )
 
 target_link_libraries(

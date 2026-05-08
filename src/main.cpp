@@ -1,5 +1,6 @@
 #include"config.h"
 #include "triangleMesh.h"
+#include "material.h"
 unsigned int make_module(const std:: string &filepath, unsigned int module_type);
 unsigned int make_shader(const std:: string &vertex_filepath, const std:: string & fragment_filepath);
 int main() {
@@ -49,15 +50,31 @@ int main() {
         "../src/shaders/fragment.txt"
     );
     TriangleMesh *triangle = new TriangleMesh();
+    Material *material = new Material("../img/image.png");
+    Material *mask = new Material("../img/mask.png");
+
+    // set texture units
+    glUseProgram(shader);
+    glUniform1i(glGetUniformLocation(shader, "material"), 0);
+    glUniform1i(glGetUniformLocation(shader, "mask"), 1);
+
+    //enable alpha blending... basically for adding transparency
+    glEnable(GL_BLEND); 
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA); // set the blending function 10 percent of the source and 90 percent of the destination
 
     while(!glfwWindowShouldClose(window)) {
         glfwPollEvents();
         glClear(GL_COLOR_BUFFER_BIT);
         glUseProgram(shader);
+        material->use(0);
+        mask->use(1);
         triangle->draw();
         glfwSwapBuffers(window);
     }
     glDeleteProgram(shader);
+    delete triangle;
+    delete material;
+    delete mask;
     glfwTerminate();
     return 0;
 }

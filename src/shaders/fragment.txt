@@ -1,9 +1,16 @@
 #version 330 core
-in vec3 fragmentColor; 
+in vec3 fragmentColor;
+in vec2 fragmentTextCoord;
+
 
 out vec4 screenColor;
 
+uniform sampler2D material; // sample includes both image and sampler data including filter 0 unit
+uniform sampler2D mask; // 1 unit
+
 void main(){
-    screenColor = vec4(fragmentColor, 1.0);
+    vec3 baseColor = texture(material,fragmentTextCoord ).rgb;
+    float alpha = texture(mask, fragmentTextCoord).r;
+    screenColor = vec4(baseColor , alpha); // baseColor(rgb) and alpha
 
 }
