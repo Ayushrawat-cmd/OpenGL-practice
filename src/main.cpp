@@ -59,15 +59,24 @@ int main() {
     glUniform1i(glGetUniformLocation(shader, "material"), 0);
     glUniform1i(glGetUniformLocation(shader, "mask"), 1);
 
-    vec3 quad_position = {0.1f, -0.2f, 0.0f}; // little right and little down
+    vec3 quad_position = {-0.2f, 0.4f, 0.0f}; // little right and little down
+    vec3 camera_position = {-5.0f, 0.0f, 3.0f}; // viewing from little left and little above
+    vec3 camera_target = {0.0f, 0.0f, 0.0f};
     unsigned int model_loc = glGetUniformLocation(shader, "model"); // get the location of the uniform
     // mat4 model = create_matrix_transform(quad_position);
     // glUniformMatrix4fv(model_loc, 1, GL_FALSE, model.entries); // send the matrix
 
     
-    unsigned int rotation_loc = glGetUniformLocation(shader, "rotation"); // get the location
-    
 
+    unsigned int view_loc = glGetUniformLocation(shader, "view");
+    mat4 view = create_look_at(camera_position, camera_target);
+    glUniformMatrix4fv(view_loc, 1, GL_FALSE, view.entries); 
+
+
+    mat4 projection = create_perspective_projection(45.0f, 800.0f/600.0f, 0.1f, 10.0f); // aspect ratio is screen width/ height
+    // anything less than near will be clipped and anything more than far will be clipped
+    unsigned int projection_loc = glGetUniformLocation(shader, "projection");
+    glUniformMatrix4fv(projection_loc, 1, GL_FALSE, projection.entries);
 
     //enable alpha blending... basically for adding transparency
     glEnable(GL_BLEND); 
