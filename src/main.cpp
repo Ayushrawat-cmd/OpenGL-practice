@@ -1,7 +1,6 @@
 #include"config.h"
 #include "triangleMesh.h"
 #include "material.h"
-#include"linear_algebras.h"
 unsigned int make_module(const std:: string &filepath, unsigned int module_type);
 unsigned int make_shader(const std:: string &vertex_filepath, const std:: string & fragment_filepath);
 int main() {
@@ -59,9 +58,10 @@ int main() {
     glUniform1i(glGetUniformLocation(shader, "material"), 0);
     glUniform1i(glGetUniformLocation(shader, "mask"), 1);
 
-    vec3 quad_position = {-0.2f, 0.4f, 0.0f}; // little right and little down
-    vec3 camera_position = {-5.0f, 0.0f, 3.0f}; // viewing from little left and little above
-    vec3 camera_target = {0.0f, 0.0f, 0.0f};
+    glm::vec3 quad_position = {-0.2f, 0.4f, 0.0f}; // little right and little down
+    glm::vec3 camera_position = {-5.0f, 0.0f, 3.0f}; // viewing from little left and little above
+    glm::vec3 camera_target = {0.0f, 0.0f, 0.0f};
+    glm::vec3 up= {0.0f, 0.0f, 1.0f}; // up direction of the camera
     unsigned int model_loc = glGetUniformLocation(shader, "model"); // get the location of the uniform
     // mat4 model = create_matrix_transform(quad_position);
     // glUniformMatrix4fv(model_loc, 1, GL_FALSE, model.entries); // send the matrix
@@ -69,14 +69,14 @@ int main() {
     
 
     unsigned int view_loc = glGetUniformLocation(shader, "view");
-    mat4 view = create_look_at(camera_position, camera_target);
-    glUniformMatrix4fv(view_loc, 1, GL_FALSE, view.entries); 
+    glm::mat4 view = glm::lookAt(camera_position, camera_target, up);
+    glUniformMatrix4fv(view_loc, 1, GL_FALSE, glm::value_ptr(view)); 
 
 
-    mat4 projection = create_perspective_projection(45.0f, 800.0f/600.0f, 0.1f, 10.0f); // aspect ratio is screen width/ height
+    glm::mat4 projection = glm::perspective(45.0f, 800.0f/600.0f, 0.1f, 10.0f); // aspect ratio is screen width/ height
     // anything less than near will be clipped and anything more than far will be clipped
     unsigned int projection_loc = glGetUniformLocation(shader, "projection");
-    glUniformMatrix4fv(projection_loc, 1, GL_FALSE, projection.entries);
+    glUniformMatrix4fv(projection_loc, 1, GL_FALSE, glm::value_ptr(projection));
 
     //enable alpha blending... basically for adding transparency
     glEnable(GL_BLEND); 
@@ -85,9 +85,10 @@ int main() {
     while(!glfwWindowShouldClose(window)) {
         glfwPollEvents();
         
-
-        mat4 model = create_model_transform(quad_position, 200*glfwGetTime());
-        glUniformMatrix4fv(model_loc, 1, GL_FALSE, model.entries); // updating in every frame
+        glm::mat4 model = glm::mat4(1.0f); // identity matrix
+        model = glm::translate(model, quad_position); // translate the model to the desired position
+        model = glm::rotate(model,  (float)glfwGetTime(), glm::vec3(0.0f, 0.0f, 1.0f)); // rotate the model around the z-axis
+        glUniformMatrix4fv(model_loc, 1, GL_FALSE, glm::value_ptr(model)); // updating in every frame
 
         glClear(GL_COLOR_BUFFER_BIT);
         glUseProgram(shader);
